@@ -177,6 +177,9 @@
       kotten: { x: land ? margin + kW / 2 : margin + 34, y: H - 4, w: clamp(H * 0.13, 92, 176) },
       knappR: clamp(Math.min(W, H) * 0.085, 34, 62)
     };
+    /* högtalaren: uppläsningen kan höras igen (uppe till höger) */
+    var spkR = clamp(topBar * 0.42, 18, 26);
+    L.spk = { x: W - margin - spkR, y: topBar * 0.52, r: spkR };
     placeraChips();
   }
 
@@ -331,6 +334,11 @@
     var dx = p.x - L.igen.x, dy = p.y - L.igen.y;
     return dx * dx + dy * dy < L.igen.r * L.igen.r * 1.5;
   }
+  function iSpk(p) {
+    if (!L.spk) return false;
+    var dx = p.x - L.spk.x, dy = p.y - L.spk.y, r = L.spk.r * 1.35;
+    return dx * dx + dy * dy < r * r;
+  }
 
   cv.addEventListener('pointerdown', function (e) {
     ac();
@@ -338,6 +346,9 @@
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
 
     if (G.fas === 'intro') { startSpel(); return; }
+
+    /* högtalaren: hör instruktionen igen */
+    if (iSpk(p)) { say('Gör andra sidan likadan', true); return; }
 
     if (G.fas === 'fest') {
       if (iKnapp(p)) { startSpel(); return; }
@@ -779,6 +790,33 @@
     }
   }
 
+  /* högtalaren uppe till höger: uppläsningen kan höras igen */
+  function drawSpk(t) {
+    var s = L.spk;
+    if (!s) return;
+    circ(s.x, s.y, s.r, 'rgba(255,255,255,0.82)');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(63,58,52,0.18)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = COL.ink;
+    var r = s.r;
+    ctx.beginPath();
+    ctx.moveTo(s.x - r * 0.46, s.y - r * 0.16);
+    ctx.lineTo(s.x - r * 0.14, s.y - r * 0.16);
+    ctx.lineTo(s.x + r * 0.18, s.y - r * 0.46);
+    ctx.lineTo(s.x + r * 0.18, s.y + r * 0.46);
+    ctx.lineTo(s.x - r * 0.14, s.y + r * 0.16);
+    ctx.lineTo(s.x - r * 0.46, s.y + r * 0.16);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    var pul = 1 + 0.10 * Math.sin(t * 4);
+    ctx.beginPath(); ctx.arc(s.x + r * 0.30, s.y, r * 0.34 * pul, -0.9, 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(s.x + r * 0.30, s.y, r * 0.58 * pul, -0.9, 0.9); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawKotten(t) {
     if (!window.KOTTEN) return;
     var k = L.kotten, w = k.w;
@@ -939,6 +977,8 @@
 
     if (G.fas === 'intro') { drawIntro(t); return; }
 
+    drawSpk(t);
+
     if (G.fas === 'spel') {
       drawHyllan(t);
       textFit('Spegelängen', W / 2, L.topBar * 0.55, W * 0.5,
@@ -1026,6 +1066,7 @@
         W: W, H: H, sel: G.sel, fel: G.fel,
         kvar: G.mal.filter(function (m) { return !m.done; }).length,
         igen: L.igen ? { x: Math.round(L.igen.x), y: Math.round(L.igen.y), r: Math.round(L.igen.r) } : null,
+        spk: L.spk ? { x: Math.round(L.spk.x), y: Math.round(L.spk.y), r: Math.round(L.spk.r) } : null,
         errs: errs.length
       };
     },
