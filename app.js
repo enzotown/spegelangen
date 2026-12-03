@@ -917,8 +917,9 @@
       drawIkon(BILDER[i].ikon, r.x, r.y, r.s * 0.62, t + i * 0.7);
     }
 
-    var by = H - Math.max(70, H * 0.115);
     var rr2 = L.knappR;
+    /* knappen och dess text ska få plats ovanför skärmens nederkant */
+    var by = Math.min(H - Math.max(70, H * 0.115), H - rr2 * 1.58 - 12);
     attKna(W / 2, by, rr2, 1 + 0.04 * Math.sin(t * 4.6));
     knappText(W / 2, by, rr2, 'en gång till');
     L.igen = { x: W / 2, y: by, r: rr2 };
