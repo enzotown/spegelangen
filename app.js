@@ -13,6 +13,9 @@
   var errs = [];
   window.__errs = errs;
 
+  // Skolappar's snippet (kotten.js from skolappar.org) counts rounds for class mode; nothing else is sent.
+  var report = function (name, value) { if (window.skolappar) window.skolappar.event(name, value); };
+
   var COL = {
     sky1: '#dcecf7', sky2: '#fbf3e2',
     grass: '#a9cf8f', grassD: '#8bb972', grassL: '#c9e3b0',
@@ -227,6 +230,7 @@
     G.klarNu = false; G.klarT = 0; G.fel = 0; G.hintT = 0; G.skak = 0;
     G.pause = 0; G.glomd = null;
     placeraChips();
+    report('round_start');
   }
 
   function startSpel() {
@@ -243,6 +247,8 @@
     G.klarT = 0;
     var P = BILDER[G.bild];
     G.klar[G.bild] = true;
+    var forsta = G.mal.filter(function (m) { return !m.miss; }).length;
+    report('round_done', Math.round(100 * forsta / G.mal.length));
     glas();
     setTimeout(fanfar, 260);
     say(P.namn, true);
@@ -290,6 +296,8 @@
         if (m.done) return false;
         if (m.col !== col) {
           G.fel++;
+          m.miss = true;
+          report('hint');
           G.skak = 1;
           G.hintT = 2.6;
           mjukNej();
